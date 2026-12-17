@@ -1,26 +1,49 @@
-name: PlatformIO CI
+name: Build ESP32-C3 Aquarium Firmware
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.x'
+          python-version: '3.11'
+
+      - name: Cache PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio
+            ~/.cache/pip
+          key: ${{ runner.os }}-pio-${{ hashFiles('platformio.ini') }}
+          restore-keys: |
+            ${{ runner.os }}-pio-
 
       - name: Install PlatformIO
-        run: pip install platformio
+        run: |
+          python -m pip install --upgrade pip
+          pip install platformio
 
-      - name: Build firmware
-        run: pio run -e esp32-2432s028r # 确保 platformio.ini 中有此环境
+      - name: Build firmware for ESP32-C3
+        run: pio run -e esp32c3
+
+      - name: Show build output
+        run: ls -lh .pio/build/esp32c3/
 
       - name: Upload firmware artifact
         uses: actions/upload-artifact@v4
         with:
-          name: firmware-esp32-cyd
-          path: .pio/build/esp32-2432s028r/firmware.bin
+          name: esp32c3-aquarium-firmware
+          path: .pio/build/esp32c3/firmware.bin
+          if-no-files-found: error
