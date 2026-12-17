@@ -3,7 +3,7 @@
 #include <Adafruit_GFX.h>
 #include <Adafruit_ST7789.h>
 
-// ===== 按你的实际接线改这些引脚 =====
+// ===== 按实际接线改这 6 个引脚 =====
 #define TFT_SCLK 4
 #define TFT_MOSI 6
 #define TFT_CS   7
@@ -56,16 +56,19 @@ void drawFish(const Fish &f) {
   int x = (int)f.x;
   int y = (int)f.y + (int)(sinf(f.phase) * 2.0f);
   int s = f.size;
-  int eye = (s >= 12) ? 1 : 1;
 
   tft.fillRoundRect(x - s, y - s / 2, s * 2, s, s / 2, f.color);
 
   if (f.dir) {
-    tft.fillTriangle(x - s, y, x - s - s / 2, y - s / 2, x - s - s / 2, y + s / 2, f.color);
-    tft.fillCircle(x + s / 2, y - s / 6, eye, ST77XX_BLACK);
+    tft.fillTriangle(x - s, y,
+                     x - s - s / 2, y - s / 2,
+                     x - s - s / 2, y + s / 2, f.color);
+    tft.fillCircle(x + s / 2, y - s / 6, 1, ST77XX_BLACK);
   } else {
-    tft.fillTriangle(x + s, y, x + s + s / 2, y - s / 2, x + s + s / 2, y + s / 2, f.color);
-    tft.fillCircle(x - s / 2, y - s / 6, eye, ST77XX_BLACK);
+    tft.fillTriangle(x + s, y,
+                     x + s + s / 2, y - s / 2,
+                     x + s + s / 2, y + s / 2, f.color);
+    tft.fillCircle(x - s / 2, y - s / 6, 1, ST77XX_BLACK);
   }
 }
 
@@ -110,7 +113,7 @@ void setup() {
   SPI.begin(TFT_SCLK, -1, TFT_MOSI, TFT_CS);
 
   tft.init(SCREEN_W, SCREEN_H);
-  tft.setRotation(2);          // 如果画面倒着/镜像，改 0 或 2 试一下
+  tft.setRotation(2);   // 画面倒/镜像就改 0 或 2
   tft.fillScreen(ST77XX_BLACK);
 
   randomSeed(analogRead(0));
