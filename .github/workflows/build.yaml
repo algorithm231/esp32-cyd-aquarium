@@ -1,17 +1,26 @@
-name: Build ESP32-C3 Firmware
+name: PlatformIO CI
+
 on: [push, pull_request]
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build with ESP-IDF
-        uses: espressif/esp-idf-ci-action@v1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          esp_idf_version: v5.4
-          target: esp32c3
+          python-version: '3.x'
+
+      - name: Install PlatformIO
+        run: pip install platformio
+
+      - name: Build firmware
+        run: pio run -e esp32-2432s028r # 确保 platformio.ini 中有此环境
+
       - name: Upload firmware artifact
         uses: actions/upload-artifact@v4
         with:
-          name: firmware-esp32c3
-          path: build/*.bin
+          name: firmware-esp32-cyd
+          path: .pio/build/esp32-2432s028r/firmware.bin
