@@ -4,12 +4,12 @@
 #include <Adafruit_ST7789.h>
 
 // ===== 按实际接线改这 6 个引脚 =====
-#define TFT_SCLK 4
-#define TFT_MOSI 6
+#define TFT_SCLK 3
+#define TFT_MOSI 4
 #define TFT_CS   7
-#define TFT_DC   3
-#define TFT_RST  10
-#define TFT_BL   1
+#define TFT_DC   6
+#define TFT_RST  5
+#define TFT_BL   8
 
 // 1.54寸 240x240 -> 240, 240
 // 1.69寸 240x280 -> 240, 280
