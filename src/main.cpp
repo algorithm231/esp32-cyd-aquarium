@@ -3,14 +3,16 @@
 #include <Adafruit_GFX.h>
 #include <Adafruit_ST7789.h>
 
-// ===== 按你的实际接线改这里 =====
+// ===== 按你的实际接线改这些引脚 =====
 #define TFT_SCLK 4
 #define TFT_MOSI 6
 #define TFT_CS   7
 #define TFT_DC   3
 #define TFT_RST  10
-#define TFT_BL   2
+#define TFT_BL   1
 
+// 1.54寸 240x240 -> 240, 240
+// 1.69寸 240x280 -> 240, 280
 #define SCREEN_W 240
 #define SCREEN_H 240
 
@@ -33,12 +35,14 @@ void setupFish() {
     ST77XX_BLUE, ST77XX_RED
   };
 
+  int shortSide = (SCREEN_W < SCREEN_H) ? SCREEN_W : SCREEN_H;
+
   for (int i = 0; i < 8; i++) {
     fishes[i].x = random(20, SCREEN_W - 20);
     fishes[i].y = random(25, SCREEN_H - 25);
     fishes[i].vx = random(4, 15) / 10.0f;
     fishes[i].phase = random(0, 628) / 100.0f;
-    fishes[i].size = random(8, 16);
+    fishes[i].size = random(shortSide / 24, shortSide / 14);
     fishes[i].color = colors[i];
     fishes[i].dir = random(0, 2);
   }
@@ -52,17 +56,16 @@ void drawFish(const Fish &f) {
   int x = (int)f.x;
   int y = (int)f.y + (int)(sinf(f.phase) * 2.0f);
   int s = f.size;
+  int eye = (s >= 12) ? 1 : 1;
 
-  // 椭圆身体
   tft.fillRoundRect(x - s, y - s / 2, s * 2, s, s / 2, f.color);
 
-  // 尾巴
   if (f.dir) {
     tft.fillTriangle(x - s, y, x - s - s / 2, y - s / 2, x - s - s / 2, y + s / 2, f.color);
-    tft.fillCircle(x + s / 2, y - s / 6, 1, ST77XX_BLACK);
+    tft.fillCircle(x + s / 2, y - s / 6, eye, ST77XX_BLACK);
   } else {
     tft.fillTriangle(x + s, y, x + s + s / 2, y - s / 2, x + s + s / 2, y + s / 2, f.color);
-    tft.fillCircle(x - s / 2, y - s / 6, 1, ST77XX_BLACK);
+    tft.fillCircle(x - s / 2, y - s / 6, eye, ST77XX_BLACK);
   }
 }
 
@@ -105,8 +108,9 @@ void setup() {
   digitalWrite(TFT_BL, HIGH);
 
   SPI.begin(TFT_SCLK, -1, TFT_MOSI, TFT_CS);
+
   tft.init(SCREEN_W, SCREEN_H);
-  tft.setRotation(2);
+  tft.setRotation(2);          // 如果画面倒着/镜像，改 0 或 2 试一下
   tft.fillScreen(ST77XX_BLACK);
 
   randomSeed(analogRead(0));
